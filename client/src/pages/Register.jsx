@@ -1,0 +1,57 @@
+import { useState } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
+import api from '../api';
+import { useAuth } from '../context/AuthContext';
+
+export default function Register() {
+  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const { login } = useAuth();
+  const navigate = useNavigate();
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setError('');
+    try {
+      const res = await api.post('/auth/register', { username, email, password });
+      login(res.data.user, res.data.token);
+      navigate('/games');
+    } catch (err) {
+      setError(err.response?.data?.error || 'Registration failed');
+    }
+  }
+
+  return (
+    <div className="auth-page">
+      <form onSubmit={handleSubmit} className="auth-form">
+        <h2>Create Account</h2>
+        {error && <p className="error">{error}</p>}
+        <input
+          type="text"
+          placeholder="Username"
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+          required
+        />
+        <input
+          type="email"
+          placeholder="Email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
+        <input
+          type="password"
+          placeholder="Password (min 6 characters)"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+        />
+        <button type="submit" className="btn-primary">Register</button>
+        <p>Already have an account? <Link to="/login">Login</Link></p>
+      </form>
+    </div>
+  );
+}
